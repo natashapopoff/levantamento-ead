@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Levantamento de Disciplinas EAD — Ciência da Computação</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Cabeçalho -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+          Ciência da Computação • Meta: 12 alunos/matéria
+        </span>
+        <h1 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">
+          Interesse em Disciplinas EAD
+        </h1>
+      </div>
+      <button id="btnAbrirModalTop" class="inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-5 py-2.5 rounded-xl shadow-sm transition cursor-pointer">
+        <span>+ Registrar interesse</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-6xl w-full mx-auto px-4 py-6 space-y-6 flex-1">
+
+    <!-- KPIs -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <p class="text-xs font-medium text-slate-500">Alunos participantes</p>
+        <p id="kpiAlunos" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">0</p>
+      </div>
+      <div class="bg-white rounded-2xl border border-emerald-200 p-4 shadow-sm">
+        <p class="text-xs font-medium text-emerald-700">Meta atingida (12+)</p>
+        <p id="kpiMeta" class="text-2xl sm:text-3xl font-bold text-emerald-600 mt-1">0</p>
+      </div>
+      <div class="bg-white rounded-2xl border border-amber-200 p-4 shadow-sm">
+        <p class="text-xs font-medium text-amber-700">Quase lá (8 a 11)</p>
+        <p id="kpiQuase" class="text-2xl sm:text-3xl font-bold text-amber-600 mt-1">0</p>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <p class="text-xs font-medium text-slate-500">Total de indicações</p>
+        <p id="kpiVotos" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">0</p>
+      </div>
+    </section>
+
+    <!-- Barra de pesquisa + ação -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+      <div class="flex flex-col sm:flex-row gap-3">
+        <div class="relative flex-1">
+          <input
+            id="inputBusca"
+            type="search"
+            placeholder="Pesquisar disciplina por nome, código ou período (ex: Cálculo, GAAL, 4º)..."
+            class="w-full pl-4 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm"
+          />
+        </div>
+        <button id="btnAbrirModalBusca" class="bg-slate-900 hover:bg-slate-800 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition whitespace-nowrap cursor-pointer">
+          + Registrar matéria
+        </button>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span class="text-slate-500 font-medium mr-1">Filtrar:</span>
+        <button data-filtro="com_votos" class="filtro-btn px-3 py-1.5 rounded-lg font-medium border transition cursor-pointer">Com interesse</button>
+        <button data-filtro="todas" class="filtro-btn px-3 py-1.5 rounded-lg font-medium border transition cursor-pointer">Todas (42)</button>
+        <button data-filtro="meta" class="filtro-btn px-3 py-1.5 rounded-lg font-medium border transition cursor-pointer">Meta atingida (12+)</button>
+        <button data-filtro="quase" class="filtro-btn px-3 py-1.5 rounded-lg font-medium border transition cursor-pointer">Quase lá (8–11)</button>
+      </div>
+    </section>
+
+    <!-- Gráfico + Tabela -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Gráfico -->
+      <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="font-bold text-slate-900">Ranking de interesse</h2>
+            <p id="subtituloGrafico" class="text-xs text-slate-500">% dos participantes que escolheram cada matéria</p>
+          </div>
+          <div class="inline-flex rounded-lg bg-slate-100 p-0.5 text-xs font-medium">
+            <button id="modoPct" class="px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-sm cursor-pointer">%</button>
+            <button id="modoQtd" class="px-2.5 py-1 rounded-md text-slate-600 cursor-pointer">Alunos</button>
+          </div>
+        </div>
+        <div id="graficoVazio" class="hidden py-12 text-center text-sm text-slate-400">
+          Nenhum interesse registrado ainda. Seja o primeiro a indicar!
+        </div>
+        <div id="graficoContainer" class="relative w-full" style="min-height: 280px;">
+          <canvas id="chartInteresse"></canvas>
+        </div>
+      </div>
+
+      <!-- Tabela -->
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+          <h2 class="font-bold text-slate-900">Disciplinas</h2>
+          <span id="contadorTabela" class="text-xs text-slate-500">Carregando...</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-50 text-xs uppercase text-slate-500 border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-3">Disciplina</th>
+                <th class="px-4 py-3 w-44">Progresso (meta 12)</th>
+                <th class="px-4 py-3 text-right">Ação</th>
+              </tr>
+            </thead>
+            <tbody id="tabelaBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-200 bg-white py-4 text-center text-xs text-slate-500">
+    Levantamento estudantil de interesse em disciplinas EAD • Dados pessoais protegidos e destinados exclusivamente à coordenação.
+  </footer>
+
+  <!-- Modal de Registro -->
+  <div id="modalRegistro" class="fixed inset-0 z-40 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Registrar interesse em EAD</h3>
+          <p class="text-xs text-slate-500">Envio único por matrícula — confira bem suas escolhas antes de finalizar.</p>
+        </div>
+        <button id="btnFecharModal" class="text-slate-400 hover:text-slate-700 text-2xl leading-none cursor-pointer">&times;</button>
+      </div>
+
+      <form id="formRegistro" class="p-6 overflow-y-auto space-y-5 flex-1">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nome completo *</label>
+            <input id="campoNome" type="text" required minlength="3" maxlength="120" placeholder="Ex: Maria Clara Souza"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Matrícula *</label>
+            <input id="campoMatricula" type="text" required minlength="3" maxlength="30" placeholder="Somente números/letras"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none text-sm" />
+          </div>
+        </div>
+
+        <!-- Seleção múltipla de matérias -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-semibold text-slate-700">Selecione as disciplinas desejadas *</label>
+            <span id="badgeSelecionadas" class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">0 selecionadas</span>
+          </div>
+          <input id="buscaModal" type="search" placeholder="Filtrar disciplinas no formulário..."
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
+          <div id="listaCheckboxes" class="border border-slate-200 rounded-xl max-h-60 overflow-y-auto divide-y divide-slate-100 p-1"></div>
+        </div>
+
+        <!-- Resumo das escolhidas -->
+        <div id="resumoBox" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3">
+          <p class="text-xs font-semibold text-slate-600 mb-1.5">Resumo das matérias marcadas:</p>
+          <div id="resumoTags" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Consentimento LGPD -->
+        <label class="flex items-start gap-2.5 text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200 cursor-pointer">
+          <input id="campoConsentimento" type="checkbox" required class="mt-0.5 rounded text-emerald-600 focus:ring-emerald-500" />
+          <span>
+            Concordo com o compartilhamento do meu <strong>nome completo e matrícula</strong> exclusivamente com a coordenação do curso para fins de solicitação da oferta dessas disciplinas no formato EAD.
+          </span>
+        </label>
+
+        <div id="erroForm" class="hidden text-xs font-medium text-red-700 bg-red-50 border border-red-200 rounded-xl p-3"></div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="btnCancelarModal" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 cursor-pointer">Cancelar</button>
+          <button id="btnEnviarForm" type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition cursor-pointer">
+            Confirmar registro
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Pós-Cadastro (WhatsApp opcional) -->
+  <div id="modalSucesso" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 text-center space-y-4">
+      <div class="w-12 h-12 mx-auto rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl font-bold">✓</div>
+      <div>
+        <h3 class="text-lg font-bold text-slate-900">Interesse registrado!</h3>
+        <p class="text-sm text-slate-600 mt-1">
+          Suas escolhas já foram contabilizadas. Quer chamar o pessoal nos grupos da faculdade para ajudar a bater a meta de 12 alunos?
+        </p>
+      </div>
+      <div class="flex flex-col gap-2 pt-1">
+        <a id="btnWhatsApp" target="_blank" rel="noopener noreferrer"
+          class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition">
+          Compartilhar no WhatsApp
+        </a>
+        <button id="btnFecharSucesso" class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-sm cursor-pointer">
+          Fechar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, collection, doc, onSnapshot, writeBatch, increment, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { firebaseConfig, MATERIAS, MATERIAS_MAP, META_ALUNOS, CONTATO_ALTERACAO, escapeHtml } from "./js/config.js";
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    let contagens = {};
+    let totalAlunos = 0;
+    let filtroAtual = "todas";
+    let buscaAtual = "";
+    let modoGrafico = "pct"; // "pct" | "qtd"
+    let selecionadasModal = new Set();
+    let chartInstance = null;
+
+    // Plugin simples para desenhar a linha de meta (12 alunos) no gráfico
+    const metaLinePlugin = {
+      id: "metaLine",
+      afterDatasetsDraw(chart) {
+        if (modoGrafico !== "qtd") return;
+        const { ctx, chartArea: { top, bottom }, scales: { x } } = chart;
+        const xPos = x.getPixelForValue(META_ALUNOS);
+        if (xPos < x.left || xPos > x.right) return;
+        ctx.save();
+        ctx.beginPath();
+        ctx.setLineDash([5, 5]);
+        ctx.strokeStyle = "#059669";
+        ctx.lineWidth = 2;
+        ctx.moveTo(xPos, top);
+        ctx.lineTo(xPos, bottom);
+        ctx.stroke();
+        ctx.fillStyle = "#059669";
+        ctx.font = "600 11px sans-serif";
+        ctx.fillText(`Meta (${META_ALUNOS})`, xPos + 4, top + 12);
+        ctx.restore();
+      }
+    };
+
+    // Listeners em tempo real no Firestore (apenas coleções públicas)
+    onSnapshot(collection(db, "materias"), (snap) => {
+      contagens = {};
+      snap.forEach(d => { contagens[d.id] = Math.max(0, Number(d.data().total || 0)); });
+      renderTudo();
+    });
+
+    onSnapshot(doc(db, "meta", "geral"), (snap) => {
+      totalAlunos = snap.exists() ? Math.max(0, Number(snap.data().totalAlunos || 0)) : 0;
+      renderTudo();
+    });
+
+    function getDadosProcessados() {
+      return MATERIAS.map(m => {
+        const qtd = contagens[m.id] || 0;
+        const pct = totalAlunos > 0 ? Math.round((qtd / totalAlunos) * 1000) / 10 : 0;
+        return { ...m, qtd, pct };
+      }).sort((a, b) => b.qtd - a.qtd || a.periodo - b.periodo || a.nome.localeCompare(b.nome));
+    }
+
+    function renderTudo() {
+      const lista = getDadosProcessados();
+      const comMeta = lista.filter(m => m.qtd >= META_ALUNOS).length;
+      const quaseLa = lista.filter(m => m.qtd >= 8 && m.qtd < META_ALUNOS).length;
+      const totalVotos = lista.reduce((acc, m) => acc + m.qtd, 0);
+
+      document.getElementById("kpiAlunos").textContent = totalAlunos;
+      document.getElementById("kpiMeta").textContent = comMeta;
+      document.getElementById("kpiQuase").textContent = quaseLa;
+      document.getElementById("kpiVotos").textContent = totalVotos;
+
+      renderTabela(lista);
+      renderGrafico(lista);
+      atualizarBotoesFiltro();
+    }
+
+    function renderTabela(lista) {
+      const termo = buscaAtual.trim().toLowerCase();
+      const filtrada = lista.filter(m => {
+        if (filtroAtual === "com_votos" && m.qtd === 0) return false;
+        if (filtroAtual === "meta" && m.qtd < META_ALUNOS) return false;
+        if (filtroAtual === "quase" && (m.qtd < 8 || m.qtd >= META_ALUNOS)) return false;
+        if (termo) {
+          const alvo = `${m.nome} ${m.codigo} ${m.periodo}º período`.toLowerCase();
+          if (!alvo.includes(termo)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById("contadorTabela").textContent = `${filtrada.length} disciplina(s)`;
+      const tbody = document.getElementById("tabelaBody");
+
+      if (!filtrada.length) {
+        tbody.innerHTML = `<tr><td colspan="3" class="px-4 py-10 text-center text-slate-400">Nenhuma disciplina encontrada para esse filtro.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtrada.map(m => {
+        const progresso = Math.min(100, Math.round((m.qtd / META_ALUNOS) * 100));
+        const atingiu = m.qtd >= META_ALUNOS;
+        const faltam = META_ALUNOS - m.qtd;
+        const corBarra = atingiu ? "bg-emerald-500" : m.qtd >= 8 ? "bg-amber-500" : "bg-slate-400";
+        const selo = atingiu
+          ? `<span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">Meta atingida!</span>`
+          : m.qtd > 0
+            ? `<span class="text-[11px] font-medium text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">Faltam ${faltam}</span>`
+            : `<span class="text-[11px] text-slate-400">Sem votos</span>`;
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="px-4 py-3">
+              <div class="font-semibold text-slate-900">${escapeHtml(m.nome)}</div>
+              <div class="text-xs text-slate-500 flex items-center gap-2 mt-0.5">
+                <span class="font-mono bg-slate-100 px-1.5 py-0.5 rounded">${escapeHtml(m.codigo)}</span>
+                <span>${m.periodo}º período</span>
+                ${totalAlunos > 0 ? `<span>• ${m.pct}% dos alunos</span>` : ""}
+              </div>
+            </td>
+            <td class="px-4 py-3">
+              <div class="flex items-center justify-between text-xs mb-1">
+                <span class="font-bold text-slate-800">${m.qtd}/${META_ALUNOS}</span>
+                ${selo}
+              </div>
+              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full ${corBarra} rounded-full transition-all" style="width:${progresso}%"></div>
+              </div>
+            </td>
+            <td class="px-4 py-3 text-right">
+              <button data-quero="${m.id}" class="btn-quero text-xs font-semibold text-emerald-700 hover:text-white bg-emerald-50 hover:bg-emerald-600 border border-emerald-200 px-3 py-1.5 rounded-lg transition cursor-pointer">
+                + Quero
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      tbody.querySelectorAll(".btn-quero").forEach(btn => {
+        btn.addEventListener("click", () => abrirModal(btn.dataset.quero));
+      });
+    }
+
+    function renderGrafico(lista) {
+      const comVotos = lista.filter(m => m.qtd > 0).slice(0, 15);
+      const vazio = document.getElementById("graficoVazio");
+      const container = document.getElementById("graficoContainer");
+
+      if (!comVotos.length) {
+        vazio.classList.remove("hidden");
+        container.classList.add("hidden");
+        return;
+      }
+      vazio.classList.add("hidden");
+      container.classList.remove("hidden");
+      container.style.height = `${Math.max(260, comVotos.length * 34)}px`;
+
+      const labels = comVotos.map(m => m.nome.length > 26 ? m.nome.slice(0, 26) + "…" : m.nome);
+      const values = comVotos.map(m => modoGrafico === "pct" ? m.pct : m.qtd);
+      const colors = comVotos.map(m => m.qtd >= META_ALUNOS ? "#10b981" : m.qtd >= 8 ? "#f59e0b" : "#64748b");
+
+      if (chartInstance) chartInstance.destroy();
+      chartInstance = new Chart(document.getElementById("chartInteresse"), {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [{
+            data: values,
+            backgroundColor: colors,
+            borderRadius: 6,
+            barThickness: 18
+          }]
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                title: (items) => comVotos[items[0].dataIndex].nome,
+                label: (ctx) => {
+                  const m = comVotos[ctx.dataIndex];
+                  return ` ${m.qtd} aluno(s) (${m.pct}% dos participantes)`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              suggestedMax: modoGrafico === "pct" ? 100 : Math.max(META_ALUNOS + 2, ...values),
+              ticks: {
+                callback: v => modoGrafico === "pct" ? `${v}%` : v
+              }
+            },
+            y: { ticks: { font: { size: 11 } } }
+          }
+        },
+        plugins: [metaLinePlugin]
+      });
+    }
+
+    // Modal de Registro
+    function abrirModal(preSelecionarId = null) {
+      document.getElementById("erroForm").classList.add("hidden");
+      if (preSelecionarId) selecionadasModal.add(preSelecionarId);
+      renderCheckboxesModal();
+      document.getElementById("modalRegistro").classList.remove("hidden");
+    }
+
+    function fecharModal() {
+      document.getElementById("modalRegistro").classList.add("hidden");
+    }
+
+    function renderCheckboxesModal() {
+      const termo = document.getElementById("buscaModal").value.trim().toLowerCase();
+      const box = document.getElementById("listaCheckboxes");
+
+      const filtradas = MATERIAS.filter(m =>
+        `${m.nome} ${m.codigo} ${m.periodo}º`.toLowerCase().includes(termo)
+      );
+
+      box.innerHTML = filtradas.map(m => {
+        const checked = selecionadasModal.has(m.id) ? "checked" : "";
+        return `
+          <label class="flex items-center gap-3 px-3 py-2 hover:bg-slate-50 cursor-pointer rounded-lg">
+            <input type="checkbox" value="${m.id}" ${checked} class="chk-materia rounded text-emerald-600 focus:ring-emerald-500" />
+            <div class="text-sm flex-1">
+              <span class="font-medium text-slate-800">${escapeHtml(m.nome)}</span>
+              <span class="text-xs text-slate-400 ml-1">(${m.periodo}º • ${escapeHtml(m.codigo)})</span>
+            </div>
+          </label>
+        `;
+      }).join("");
+
+      box.querySelectorAll(".chk-materia").forEach(chk => {
+        chk.addEventListener("change", () => {
+          if (chk.checked) selecionadasModal.add(chk.value);
+          else selecionadasModal.delete(chk.value);
+          atualizarResumoModal();
+        });
+      });
+      atualizarResumoModal();
+    }
+
+    function atualizarResumoModal() {
+      const qtd = selecionadasModal.size;
+      document.getElementById("badgeSelecionadas").textContent = `${qtd} selecionada${qtd === 1 ? "" : "s"}`;
+      const resumoBox = document.getElementById("resumoBox");
+      const resumoTags = document.getElementById("resumoTags");
+
+      if (!qtd) {
+        resumoBox.classList.add("hidden");
+        return;
+      }
+      resumoBox.classList.remove("hidden");
+      resumoTags.innerHTML = [...selecionadasModal].map(id => {
+        const m = MATERIAS_MAP[id];
+        return `<span class="inline-flex items-center gap-1 text-xs bg-white border border-emerald-200 text-emerald-800 px-2.5 py-1 rounded-full">
+          ${escapeHtml(m.nome)}
+          <button type="button" data-rm="${id}" class="rm-tag text-emerald-600 hover:text-red-600 font-bold ml-0.5 cursor-pointer">&times;</button>
+        </span>`;
+      }).join("");
+
+      resumoTags.querySelectorAll(".rm-tag").forEach(b => {
+        b.addEventListener("click", () => {
+          selecionadasModal.delete(b.dataset.rm);
+          renderCheckboxesModal();
+        });
+      });
+    }
+
+    document.getElementById("formRegistro").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const erroEl = document.getElementById("erroForm");
+      erroEl.classList.add("hidden");
+
+      const nome = document.getElementById("campoNome").value.trim();
+      const matriculaLimpa = document.getElementById("campoMatricula").value.trim().replace(/[^a-zA-Z0-9_-]/g, "").toUpperCase();
+      const consentimento = document.getElementById("campoConsentimento").checked;
+      const materias = [...selecionadasModal];
+
+      if (matriculaLimpa.length < 3) {
+        erroEl.textContent = "Informe uma matrícula válida (mínimo 3 caracteres).";
+        erroEl.classList.remove("hidden");
+        return;
+      }
+      if (!materias.length) {
+        erroEl.textContent = "Selecione pelo menos uma disciplina.";
+        erroEl.classList.remove("hidden");
+        return;
+      }
+
+      const btn = document.getElementById("btnEnviarForm");
+      btn.disabled = true;
+      btn.textContent = "Salvando...";
+
+      try {
+        const batch = writeBatch(db);
+        batch.set(doc(db, "inscricoes", matriculaLimpa), {
+          matricula: matriculaLimpa,
+          nome,
+          materias,
+          consentimento,
+          criadoEm: serverTimestamp()
+        });
+        materias.forEach(id => {
+          batch.set(doc(db, "materias", id), { total: increment(1) }, { merge: true });
+        });
+        batch.set(doc(db, "meta", "geral"), { totalAlunos: increment(1) }, { merge: true });
+
+        await batch.commit();
+
+        // Monta link opcional do WhatsApp
+        const nomesEscolhidos = materias.slice(0, 3).map(id => MATERIAS_MAP[id].nome).join(", ");
+        const extra = materias.length > 3 ? ` e mais ${materias.length - 3}` : "";
+        const msg = `Acabei de registrar meu interesse em cursar ${nomesEscolhidos}${extra} no formato EAD! Precisamos de 12 alunos por matéria — registra o seu também: ${window.location.href}`;
+        document.getElementById("btnWhatsApp").href = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+
+        e.target.reset();
+        selecionadasModal.clear();
+        fecharModal();
+        document.getElementById("modalSucesso").classList.remove("hidden");
+      } catch (err) {
+        if (err.code === "permission-denied") {
+          erroEl.textContent = `A matrícula ${matriculaLimpa} já possui um registro. Se precisar alterar alguma matéria, solicite a edição com ${CONTATO_ALTERACAO}.`;
+        } else {
+          erroEl.textContent = "Não foi possível salvar agora. Verifique sua conexão e tente novamente.";
+        }
+        erroEl.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Confirmar registro";
+      }
+    });
+
+    // Eventos UI
+    function atualizarBotoesFiltro() {
+      document.querySelectorAll(".filtro-btn").forEach(btn => {
+        const ativo = btn.dataset.filtro === filtroAtual;
+        btn.className = `filtro-btn px-3 py-1.5 rounded-lg font-medium border transition cursor-pointer ${
+          ativo ? "bg-slate-900 text-white border-slate-900" : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+        }`;
+      });
+    }
+
+    document.querySelectorAll(".filtro-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        filtroAtual = btn.dataset.filtro;
+        renderTudo();
+      });
+    });
+
+    document.getElementById("inputBusca").addEventListener("input", (e) => {
+      buscaAtual = e.target.value;
+      renderTabela(getDadosProcessados());
+    });
+
+    document.getElementById("modoPct").addEventListener("click", () => {
+      modoGrafico = "pct";
+      document.getElementById("modoPct").className = "px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-sm cursor-pointer";
+      document.getElementById("modoQtd").className = "px-2.5 py-1 rounded-md text-slate-600 cursor-pointer";
+      document.getElementById("subtituloGrafico").textContent = "% dos participantes que escolheram cada matéria";
+      renderGrafico(getDadosProcessados());
+    });
+
+    document.getElementById("modoQtd").addEventListener("click", () => {
+      modoGrafico = "qtd";
+      document.getElementById("modoQtd").className = "px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-sm cursor-pointer";
+      document.getElementById("modoPct").className = "px-2.5 py-1 rounded-md text-slate-600 cursor-pointer";
+      document.getElementById("subtituloGrafico").textContent = `Quantidade de alunos interessados (meta: ${META_ALUNOS})`;
+      renderGrafico(getDadosProcessados());
+    });
+
+    document.getElementById("btnAbrirModalTop").addEventListener("click", () => abrirModal());
+    document.getElementById("btnAbrirModalBusca").addEventListener("click", () => abrirModal());
+    document.getElementById("btnFecharModal").addEventListener("click", fecharModal);
+    document.getElementById("btnCancelarModal").addEventListener("click", fecharModal);
+    document.getElementById("buscaModal").addEventListener("input", renderCheckboxesModal);
+    document.getElementById("btnFecharSucesso").addEventListener("click", () => {
+      document.getElementById("modalSucesso").classList.add("hidden");
+    });
+  </script>
+</body>
+</html>
