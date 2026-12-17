@@ -3,43 +3,61 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Administração — Levantamento EAD</title>
+  <title>Administração — Disciplinas EAD | Dom Helder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; }
+  </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen">
+<body class="bg-[#F8F9FB] text-slate-800 min-h-screen">
+
+  <div class="h-1.5 w-full bg-gradient-to-r from-[#741D26] via-[#9F2B36] to-[#B83B47]"></div>
 
   <!-- Tela de Login -->
-  <div id="telaLogin" class="min-h-screen flex items-center justify-center p-4">
-    <div class="bg-white border border-slate-200 rounded-2xl shadow-sm max-w-sm w-full p-6 text-center space-y-4">
-      <h1 class="text-xl font-bold text-slate-900">Painel Administrativo</h1>
-      <p class="text-sm text-slate-500">Acesso restrito aos e-mails autorizados para gestão e exportação à coordenação.</p>
-      <button id="btnLoginGoogle" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition cursor-pointer">
+  <div id="telaLogin" class="min-h-[calc(100vh-6px)] flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl shadow-sm max-w-sm w-full p-7 text-center space-y-5">
+      <img src="./assets/logo-dom-helder.png" alt="Dom Helder" class="h-9 mx-auto object-contain" onerror="this.style.display='none'" />
+      <div class="space-y-1">
+        <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-[#9F2B36] bg-rose-50 px-2.5 py-0.5 rounded-full">
+          Área Restrita
+        </span>
+        <h1 class="text-xl font-extrabold text-slate-900">Painel Administrativo</h1>
+        <p class="text-xs text-slate-500">Acesso exclusivo para gestão de registros e exportação à coordenação.</p>
+      </div>
+      <button id="btnLoginGoogle" class="w-full py-2.5 px-4 rounded-xl bg-[#9F2B36] hover:bg-[#82212A] text-white font-bold text-sm shadow-sm transition cursor-pointer">
         Entrar com Google
       </button>
-      <p id="msgAuth" class="hidden text-xs text-red-600 bg-red-50 border border-red-200 rounded-xl p-2.5"></p>
-      <a href="index.html" class="block text-xs text-slate-400 hover:text-slate-600 pt-2">← Voltar ao painel público</a>
+      <p id="msgAuth" class="hidden text-xs text-red-700 bg-red-50 border border-red-200 rounded-xl p-3 text-left leading-relaxed"></p>
+      <a href="index.html" class="block text-xs font-medium text-slate-400 hover:text-[#9F2B36] pt-1 transition">← Voltar ao painel público</a>
     </div>
   </div>
 
   <!-- Painel Autenticado -->
   <div id="telaAdmin" class="hidden">
     <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
-      <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 class="text-lg font-bold text-slate-900">Gestão de Registros EAD</h1>
-          <p id="adminEmail" class="text-xs text-slate-500"></p>
+      <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <img src="./assets/logo-dom-helder.png" alt="Dom Helder" class="h-7 w-auto" onerror="this.style.display='none'" />
+          <div class="h-6 w-px bg-slate-200 hidden sm:block"></div>
+          <div>
+            <h1 class="text-base font-extrabold text-slate-900">Gestão de Registros EAD</h1>
+            <p id="adminEmail" class="text-xs text-slate-500"></p>
+          </div>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <button id="btnExportPorMateria" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer">
+          <button id="btnExportPorMateria" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#9F2B36] hover:bg-[#82212A] text-white cursor-pointer">
             Exportar CSV (por matéria)
           </button>
-          <button id="btnExportPorAluno" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white cursor-pointer">
+          <button id="btnExportPorAluno" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white cursor-pointer">
             Exportar CSV (por aluno)
           </button>
-          <button id="btnSincronizar" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 cursor-pointer">
+          <button id="btnSincronizar" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 cursor-pointer">
             Sincronizar contadores
           </button>
-          <button id="btnSair" class="px-3 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100 cursor-pointer">
+          <button id="btnSair" class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">
             Sair
           </button>
         </div>
@@ -49,13 +67,13 @@
     <main class="max-w-6xl mx-auto px-4 py-6 space-y-5">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200">
         <input id="buscaAdmin" type="search" placeholder="Buscar por nome, matrícula ou disciplina..."
-          class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
-        <span id="totalAdmin" class="text-xs font-semibold text-slate-600">0 registro(s)</span>
+          class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#9F2B36]/30 focus:border-[#9F2B36] outline-none" />
+        <span id="totalAdmin" class="text-xs font-bold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-full">0 registro(s)</span>
       </div>
 
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-x-auto">
         <table class="w-full text-left text-sm">
-          <thead class="bg-slate-50 text-xs uppercase text-slate-500 border-b border-slate-200">
+          <thead class="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200">
             <tr>
               <th class="px-4 py-3">Matrícula</th>
               <th class="px-4 py-3">Nome completo</th>
@@ -70,24 +88,24 @@
   </div>
 
   <!-- Modal de Edição -->
-  <div id="modalEditar" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-xl max-w-xl w-full max-h-[90vh] flex flex-col overflow-hidden">
-      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
-        <h2 class="font-bold text-slate-900">Editar registro — <span id="editMatriculaTitulo" class="font-mono text-emerald-700"></span></h2>
+  <div id="modalEditar" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <h2 class="font-extrabold text-slate-900">Editar registro — <span id="editMatriculaTitulo" class="font-mono text-[#9F2B36]"></span></h2>
         <button id="btnFecharEdit" class="text-2xl text-slate-400 hover:text-slate-700 cursor-pointer">&times;</button>
       </div>
       <form id="formEditar" class="p-6 overflow-y-auto space-y-4">
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Nome completo</label>
-          <input id="editNome" type="text" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+          <label class="block text-xs font-bold text-slate-700 mb-1">Nome completo</label>
+          <input id="editNome" type="text" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#9F2B36]/30 focus:border-[#9F2B36] outline-none" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Disciplinas marcadas</label>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Disciplinas marcadas</label>
           <div id="editCheckboxes" class="border border-slate-200 rounded-xl max-h-64 overflow-y-auto divide-y divide-slate-100 p-1"></div>
         </div>
         <div class="flex justify-end gap-2 pt-2">
-          <button type="button" id="btnCancelarEdit" class="px-4 py-2 rounded-xl text-sm text-slate-600 hover:bg-slate-100 cursor-pointer">Cancelar</button>
-          <button id="btnSalvarEdit" type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer">
+          <button type="button" id="btnCancelarEdit" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Cancelar</button>
+          <button id="btnSalvarEdit" type="submit" class="px-5 py-2 rounded-xl text-sm font-bold bg-[#9F2B36] hover:bg-[#82212A] text-white cursor-pointer">
             Salvar alterações
           </button>
         </div>
@@ -107,6 +125,7 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
     const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
 
     let registros = [];
     let registroEditando = null;
@@ -127,8 +146,9 @@
         document.getElementById("telaLogin").classList.add("hidden");
         document.getElementById("telaAdmin").classList.remove("hidden");
       } catch (err) {
+        const emailTentado = user.email;
         await signOut(auth);
-        msgAuth.textContent = "Este e-mail não tem permissão de administrador nas regras do Firestore.";
+        msgAuth.innerHTML = `<strong>Acesso negado para:</strong> ${escapeHtml(emailTentado)}<br><span class="text-[11px] opacity-80">Motivo: ${escapeHtml(err.code || err.message)}. Verifique se esse e-mail está na lista isAdmin() e se as regras foram publicadas no Firestore.</span>`;
         msgAuth.classList.remove("hidden");
       }
     });
@@ -161,17 +181,17 @@
       tbody.innerHTML = filtrados.map(r => {
         const tags = (r.materias || []).map(id => {
           const m = MATERIAS_MAP[id];
-          return `<span class="inline-block text-xs bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md mr-1 mb-1">${escapeHtml(m ? m.nome : id)}</span>`;
+          return `<span class="inline-block text-xs bg-rose-50 text-[#9F2B36] border border-rose-200/70 px-2 py-0.5 rounded-md mr-1 mb-1">${escapeHtml(m ? m.nome : id)}</span>`;
         }).join("");
 
         return `
           <tr class="hover:bg-slate-50">
-            <td class="px-4 py-3 font-mono text-xs font-semibold text-slate-700">${escapeHtml(r.matricula)}</td>
-            <td class="px-4 py-3 font-medium text-slate-900">${escapeHtml(r.nome)}</td>
+            <td class="px-4 py-3 font-mono text-xs font-bold text-slate-700">${escapeHtml(r.matricula)}</td>
+            <td class="px-4 py-3 font-semibold text-slate-900">${escapeHtml(r.nome)}</td>
             <td class="px-4 py-3">${tags}</td>
-            <td class="px-4 py-3 text-right whitespace-nowrap space-x-2">
-              <button data-edit="${escapeHtml(r.id)}" class="btn-edit text-xs font-semibold text-emerald-700 hover:underline cursor-pointer">Editar</button>
-              <button data-del="${escapeHtml(r.id)}" class="btn-del text-xs font-semibold text-red-600 hover:underline cursor-pointer">Excluir</button>
+            <td class="px-4 py-3 text-right whitespace-nowrap space-x-3">
+              <button data-edit="${escapeHtml(r.id)}" class="btn-edit text-xs font-bold text-[#9F2B36] hover:underline cursor-pointer">Editar</button>
+              <button data-del="${escapeHtml(r.id)}" class="btn-del text-xs font-bold text-slate-500 hover:text-red-600 hover:underline cursor-pointer">Excluir</button>
             </td>
           </tr>
         `;
@@ -190,8 +210,8 @@
 
       const atuais = new Set(registroEditando.materias || []);
       document.getElementById("editCheckboxes").innerHTML = MATERIAS.map(m => `
-        <label class="flex items-center gap-2.5 px-3 py-1.5 hover:bg-slate-50 cursor-pointer text-sm">
-          <input type="checkbox" value="${m.id}" ${atuais.has(m.id) ? "checked" : ""} class="edit-chk rounded text-emerald-600" />
+        <label class="flex items-center gap-2.5 px-3 py-1.5 hover:bg-rose-50/40 cursor-pointer text-sm">
+          <input type="checkbox" value="${m.id}" ${atuais.has(m.id) ? "checked" : ""} class="edit-chk rounded accent-[#9F2B36]" />
           <span>${escapeHtml(m.nome)} <span class="text-xs text-slate-400">(${m.periodo}º)</span></span>
         </label>
       `).join("");
@@ -253,7 +273,6 @@
       await carregarRegistros();
     }
 
-    // Recalcula todos os contadores públicos a partir da fonte da verdade (inscricoes)
     document.getElementById("btnSincronizar").addEventListener("click", async () => {
       if (!confirm("Recalcular todos os contadores públicos com base na lista real de inscrições?")) return;
       const contagemReal = Object.fromEntries(MATERIAS.map(m => [m.id, 0]));
@@ -272,7 +291,6 @@
       alert("Contadores sincronizados com sucesso!");
     });
 
-    // Exportação CSV (UTF-8 BOM + ";" para abrir perfeito no Excel BR)
     function baixarCsv(nomeArquivo, linhas) {
       const csv = "\uFEFF" + linhas.map(cols =>
         cols.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(";")
