@@ -1,6 +1,6 @@
 export const META_ALUNOS = 12;
 
-export const CONTATO_ALTERACAO = "a representante estudantil (WhatsApp/e-mail)";
+export const CONTATO_ALTERACAO = "Natasha nos grupos de Ciência da Computação ou pelo e-mail emaildanatashapopoff@gmail.com";
 
 export const firebaseConfig = {
   apiKey: "AIzaSyBBFG_yD8MUSYmUEMerWa8vDBoH7FfIyog",
